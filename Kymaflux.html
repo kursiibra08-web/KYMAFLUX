@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;self&apos;; style-src &apos;self&apos;; img-src data: blob: &apos;self&apos;; media-src blob: data: &apos;self&apos;; connect-src &apos;none&apos;; font-src &apos;none&apos;; frame-src &apos;none&apos;; worker-src &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;">
+<meta name="referrer" content="no-referrer">
+<title>Kymaflux</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div id="wall" aria-hidden="true"></div>
+<canvas id="c"></canvas>
+<div id="hint"><div class="glass card"><h1>Kymaflux</h1><p>See your music.</p>
+<div class="acts"><button class="pill p1" id="h-mic">Use Microphone</button><button class="pill p2" id="h-file">Choose a Song</button><button class="pill p2" id="h-cont" hidden></button></div>
+<div class="sub"><button class="link" id="h-demo">Try a sample</button><button class="link" id="h-lib" hidden>Library</button></div>
+<small class="priv"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Audio never leaves your device.</small>
+<small class="keys">Space play · F full screen · D dark or light · 1–5 views</small></div></div>
+<div id="toast" role="status"></div>
+<div id="dock">
+  <div class="fl" id="top"><div class="sp"></div>
+    <div class="glass" id="modes"><div class="lens" id="lens" aria-hidden="true"><div class="lin" id="lin"></div></div><button class="tab on" data-m="bars">Bars</button><button class="tab" data-m="mirror">Mirror</button><button class="tab" data-m="ring">Ring</button><button class="tab" data-m="wave">Wave</button><button class="tab" data-m="flux">Flux</button></div>
+    <div class="glass" id="tools"><button class="ib" id="menuB" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  </div>
+  <div class="fl" id="bot"><div class="glass" id="g0">
+    <button id="play" disabled aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+    <button class="ib2" id="prevB" hidden aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="ib2" id="nextB" hidden aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5.5v13L15 12z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+    <div class="tinfo"><span id="title">No song selected</span><span id="time">0:00 / 0:00</span></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" disabled aria-label="Seek">
+    
+  </div></div>
+<div class="glass shut" id="menu" role="dialog" aria-label="Menu">
+    <div class="pg" id="pgMain">
+      <button class="mrow" id="file" data-close>Choose a Song</button>
+      <button class="mrow" id="mic" data-close>Use Microphone<span class="st"></span></button>
+      <button class="mrow" id="fs" data-close>Full Screen</button>
+      <button class="mrow" id="contB" data-close hidden></button>
+      <button class="mrow" id="toLib">Library<span id="libCount">›</span></button>
+      <button class="mrow" id="demoB" data-close>Try a Sample</button>
+      <button class="mrow" id="shareB" data-close>Share This Visual</button>
+      <button class="mrow" id="toSet">Settings<span>›</span></button>
+    </div>
+    <div class="pg" id="pgSet" hidden>
+      <div class="mhead"><button class="mrow back" id="toMain">‹ Menu</button><b>Settings</b></div>
+      <div class="srow"><span>Appearance</span><div class="mini" id="appSeg"><button data-v="auto">Auto</button><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>
+      <div class="srow"><span>Color</span><div class="sw" id="themes"></div></div>
+      <div class="srow"><span>Graphics</span><div class="mini" id="glSeg"><button data-v="0">Regular</button><button data-v="1">Clear</button><button data-v="3">Material</button><button data-v="2">Lite</button></div></div>
+      <button class="mrow" id="toWall">Wallpaper<span id="wName" class="dimt">None</span></button>
+      <div class="srow"><span>Auto gain</span><div class="mini" id="agSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+      <div class="srow"><span>Labels</span><div class="mini" id="lbSeg"><button data-v="0">Hide</button><button data-v="1">Show</button></div></div>
+      <div class="srow"><span>Auto-save songs</span><div class="mini" id="asSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+      <div class="srow"><span>Sensitivity</span><input id="sens" type="range" min="0.4" max="3" step="0.05" value="1.2" aria-label="Sensitivity"></div>
+      <div class="srow"><span>Your data</span><button class="mrow back" id="eraseB">Erase All</button></div>
+      <p class="note2">Microphone audio is analysed live on your device. It is never recorded, stored, or uploaded.</p>
+      <p class="note2" id="diag"></p>
+    </div>
+    <div class="pg" id="pgWall" hidden>
+      <div class="mhead"><button class="mrow back" id="toSet2">‹ Settings</button><b>Wallpaper</b></div>
+      <div class="wprev" id="wPrev"></div>
+      <div class="srow"><span>Style</span><div class="wsw" id="wSw"></div></div>
+      <div class="srow"><span>Dim</span><input id="wDim" type="range" min="0" max="85" step="1" value="45" aria-label="Wallpaper dim"></div>
+      <div class="srow"><span>Blur</span><input id="wBlur" type="range" min="0" max="24" step="1" value="0" aria-label="Wallpaper blur"></div>
+      <div class="srow"><span>Beat zoom</span><div class="mini" id="wzSeg"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+      <div class="srow"><button class="mrow back" id="wPick">Choose Photo</button><button class="mrow back" id="wDel" hidden>Remove</button></div>
+      <p class="note2">Photos stay on this device. They are resized, and location data is removed. Beat zoom pauses while blur is on.</p>
+    </div>
+    <div class="pg" id="pgLib" hidden>
+      <div class="mhead"><button class="mrow back" id="toMain2">‹ Menu</button><b>Library</b></div>
+      <div id="libList"></div>
+      <div class="srow libfoot"><span id="libUse"></span><button class="mrow back" id="libAdd">Add Songs</button></div>
+    </div>
+  </div>
+</div>
+<input id="pick" type="file" accept="audio/*" multiple hidden>
+<input id="wPickIn" type="file" accept="image/*" hidden>
+<script src="script.js"></script></body></html>
